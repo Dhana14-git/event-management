@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSB Events - Make Every Moment Magical</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #FFB400;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #f9fafb;
+            background: linear-gradient(to bottom right, #1e293b, #0f172a, #1b2533);
+        }
+
+        .header-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .cta-btn {
+            background: linear-gradient(90deg, #FFB400, #FFD86F);
+            color: #000;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 180, 0, 0.4);
+        }
+
+        .cta-btn:hover {
+            box-shadow: 0 0 25px rgba(255, 180, 0, 0.8);
+            transform: translateY(-3px);
+        }
+
+        .fade-in {
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-bg {
+            background: linear-gradient(to bottom right, #141E30, #243B55);
+        }
+        .media-card {
+    height: 260px;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000;
+}
+
+.media-card img,
+.media-card video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Hover polish */
+.media-card:hover {
+    transform: scale(1.03);
+    transition: 0.3s ease;
+}
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+}
+
+.photo-card {
+  height: 260px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+}
+
+.photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.photo-card:hover img {
+  transform: scale(1.08);
+}
+.stage-video-wrapper {
+  max-width: 900px;
+  margin: auto;
+}
+
+.stage-video-card {
+  height: 360px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+}
+
+.stage-video-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* IMPORTANT: no face cutting */
+  background: #000;
+}
+.promo-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.promo-card {
+  height: 260px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+}
+
+.promo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+    </style>
+</head>
+<!-- Quote Modal Overlay -->
+<div id="quoteForm"
+     class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50">
+
+  <!-- Modal Box -->
+  <div class="bg-[#0f172a] rounded-2xl w-[90%] max-w-md p-6 relative">
+
+    <!-- Close Button -->
+    <button onclick="closeQuoteModal()"
+            class="absolute top-4 right-4 text-gray-300 hover:text-white text-xl">
+      ✕
+    </button>
+
+    <h2 class="text-3xl font-bold text-yellow-400 mb-6 text-center">
+      Request a Quote
+    </h2>
+    <form id="quoteForm">
+  {% csrf_token %}
+
+  <input type="text" name="name" placeholder="Full Name" required
+         class="w-full mb-3 p-3 rounded bg-gray-800 text-white outline-none">
+
+  <input type="email" name="email" placeholder="Email Address" required
+         class="w-full mb-3 p-3 rounded bg-gray-800 text-white outline-none">
+
+  <input type="text" name="phone" placeholder="Mobile Number" required
+         class="w-full mb-3 p-3 rounded bg-gray-800 text-white outline-none">
+
+  <input type="number" name="guests" placeholder="Number of Guests"
+         class="w-full mb-3 p-3 rounded bg-gray-800 text-white outline-none">
+
+  <textarea name="message" placeholder="Event Details"
+            class="w-full mb-4 p-3 rounded bg-gray-800 text-white outline-none h-28"></textarea>
+
+  <button type="submit"
+          class="w-full bg-yellow-400 text-black py-3 rounded-lg font-semibold hover:bg-yellow-500 transition">
+    Send Request
+  </button>
+
+  <!-- SUCCESS MESSAGE -->
+  <p id="successMsg"
+     class="hidden text-green-400 text-center mt-4 font-semibold">
+    ✅ Your enquiry has been sent successfully!
+  </p>
+</form>
+
+  </div>
+</div>
+
+<!-- Enquire Modal -->
+<div id="enquireModal"
+     class="fixed inset-0 bg-black/70 hidden z-50 flex items-center justify-center">
+
+  <div class="bg-white text-black rounded-xl w-full max-w-md p-6 relative">
+
+    <!-- Close -->
+    <button onclick="closeEnquireModal()"
+      class="absolute top-3 right-4 text-xl font-bold text-gray-500">&times;</button>
+
+    <h2 class="text-xl font-bold mb-4">
+      Select what you are looking for?
+    </h2>
+
+    <!-- Checkboxes -->
+    <div class="space-y-2 mb-4">
+      <label class="flex gap-2"><input type="checkbox"> Event Organisers</label>
+      <label class="flex gap-2"><input type="checkbox"> Birthday Party Decorators</label>
+      <label class="flex gap-2"><input type="checkbox"> Decorators</label>
+      <label class="flex gap-2"><input type="checkbox"> Flower Decorators</label>
+      <label class="flex gap-2"><input type="checkbox"> Birthday Party Organisers</label>
+    </div>
+
+    <!-- Form -->
+    <form class="space-y-4">
+
+      <input type="text" placeholder="Name *"
+        class="w-full border rounded px-3 py-2" required>
+
+      <input type="tel" placeholder="Mobile Number *"
+        class="w-full border rounded px-3 py-2" required>
+
+      <input type="email" placeholder="Email ID"
+        class="w-full border rounded px-3 py-2">
+
+      <label class="flex gap-2 text-sm">
+        <input type="checkbox" required>
+        I agree to Terms & Conditions
+      </label>
+
+      <button type="submit"
+        class="w-full bg-blue-600 text-white py-2 rounded font-semibold hover:bg-blue-700">
+        SEND ENQUIRY
+      </button>
+    </form>
+
+    <!-- Info -->
+    <ul class="text-sm text-gray-600 mt-4 space-y-1">
+      <li>• Businesses compete to get you the best deal</li>
+      <li>• You choose whichever suits you best</li>
+      <li>• Contact info sent via SMS / Email</li>
+    </ul>
+
+  </div>
+</div>
+<script>
+  document.getElementById("quoteForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let formData = new FormData(this);
+
+    fetch("{% url 'send_enquiry' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": formData.get("csrfmiddlewaretoken")
+      },
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById("successMsg").classList.remove("hidden");
+        this.reset();
+
+        // Auto close popup after 2.5 sec
+        setTimeout(() => {
+          closeQuoteModal();
+          document.getElementById("successMsg").classList.add("hidden");
+        }, 2500);
+      }
+    });
+  });
+</script>
+
+<script>
+  function openEnquireModal() {
+    document.getElementById('enquireModal').classList.remove('hidden');
+  }
+
+  function closeEnquireModal() {
+    document.getElementById('enquireModal').classList.add('hidden');
+  }
+</script>
+
+
+<body class="antialiased overflow-x-hidden">
+
+<!-- Navbar -->
+<header class="fixed top-0 left-0 w-full z-[99999] pointer-events-auto bg-black/70 backdrop-blur-md shadow-md">
+    <nav class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <img src="{% static 'images/logo.jpg' %}" alt="SSB Events Logo" class="h-12 w-12 object-cover rounded-full ring-2 ring-yellow-400">
+            <h1 class="text-xl md:text-2xl font-bold text-yellow-400 header-font">SSB EVENTS</h1>
+        </div>
+        <div class="hidden md:flex space-x-8 text-gray-200 font-medium">
+            <a href="#services" class="hover:text-yellow-400 transition">Services</a>
+            <a href="#speciality" class="hover:text-yellow-400 transition">Speciality</a>
+            <a href="#portfolio" class="hover:text-yellow-400 transition">Portfolio</a>
+            <a href="#contact-section" class="hover:text-yellow-400 transition cursor-pointer">
+  Contact
+</a>
+
+        </div>
+        <div class="hidden md:flex space-x-8 text-gray-200 font-medium items-center">
+    {% if user.is_authenticated %}
+        <span class="text-yellow-400">Hi, {{ user.username }}</span>
+        <a href="{% url 'logout' %}" class="hover:text-yellow-400 transition">Logout</a>
+    {% else %}
+        <a href="{% url 'login' %}" class="hover:text-yellow-400 transition">Login</a>
+        <a href="{% url 'register' %}" class="hover:text-yellow-400 transition">Register</a>
+    {% endif %}
+</div>
+<button onclick="openQuoteModal()"
+        class="bg-yellow-400 px-6 py-2 rounded-full font-semibold text-black hover:bg-yellow-500">
+  Request Quote
+</button>
+
+
+    </nav>
+</header>
+
+{% load static %}
+<!-- Hero Section -->
+<section class="relative min-h-screen pt-24 flex items-center justify-center text-center overflow-hidden">
+    
+    <!-- Background Image -->
+    <div class="absolute inset-0 bg-cover bg-center pointer-events-none"
+     style="background-image: url('{% static 'images/background_image.jpg' %}'); filter: brightness(65%);">
+</div>
+
+    <!-- Gradient Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black/40 pointer-events-none"></div>
+
+    <!-- Content -->
+    <div class="relative z-10 px-6 max-w-4xl text-white animate-fade-up">
+        <h1 class="text-5xl md:text-6xl font-bold mb-6 text-yellow-400 header-font drop-shadow-2xl leading-tight">
+            Make Every Moment Magical
+        </h1>
+        <p class="text-lg md:text-xl text-gray-200 mb-10 leading-relaxed">
+            Turning your dreams into unforgettable experiences — from weddings and receptions to grand corporate celebrations.
+        </p>
+        <div class="flex justify-center gap-4">
+            <button onclick="openQuote()">
+  Start Planning
+</button>
+
+            <a href="#services"
+               class="border-2 border-yellow-400 text-yellow-400 px-8 py-3 rounded-full text-lg font-semibold hover:bg-yellow-400 hover:text-black transition-all duration-300">
+               Explore Services
+            </a>
+        </div>
+    </div>
+
+</section>
+<!-- Services Section -->
+<section id="services" class="py-16 bg-gray-100">
+  <div class="max-w-6xl mx-auto px-6">
+    <h2 class="text-3xl font-bold mb-6 text-gray-800">Wedding Events</h2>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <!-- Image 1 -->
+      <div class="media-card">
+        <img src="{% static 'images/wedding/w1.jpeg' %}">
+      </div>
+
+      <!-- Image 2 -->
+      <div class="media-card">
+        <img src="{% static 'images/wedding/w2.jpeg' %}">
+      </div>
+
+      <!-- Video -->
+      <div class="media-card">
+        <video controls muted>
+          <source src="{% static 'images/wedding/w3.mp4' %}" type="video/mp4">
+        </video>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="py-16">
+  <div class="max-w-6xl mx-auto px-6">
+    <!-- Heading -->
+    <h2 class="text-3xl font-bold mb-6">
+      Birthday Celebrations
+    </h2>
+
+    <!-- Media Grid -->
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- Image 1 -->
+      <div class="media-card">
+        <img src="{% static 'images/birthday/b1.jpeg' %}" alt="Birthday Decoration 1">
+      </div>
+
+      <!-- Image 2 -->
+      <div class="media-card">
+        <img src="{% static 'images/birthday/b2.jpeg' %}" alt="Birthday Decoration 2">
+      </div>
+
+      <!-- Image 3 -->
+      <div class="media-card">
+        <img src="{% static 'images/birthday/b3.jpeg' %}" alt="Birthday Decoration 3">
+      </div>
+
+      <div class="media-card">
+        <video controls muted>
+          <source src="{% static 'images/birthday/b4.mp4' %}" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="py-16 bg-gray-100">
+  <div class="max-w-6xl mx-auto px-6">
+    <h2 class="text-3xl font-bold mb-6 text-gray-800">Corporate Events</h2>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- Image 1 -->
+      <div class="media-card">
+        <img src="{% static 'images/corporate/c1.jpeg' %}" alt="Corporate Event 1">
+      </div>
+
+      <!-- Image 2 -->
+      <div class="media-card">
+        <img src="{% static 'images/corporate/c2.jpeg' %}" alt="Corporate Event 2">
+      </div>
+
+      <div class="media-card">
+        <video controls muted>
+          <source src="{% static 'images/corporate/c3.mp4' %}" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="py-20 bg-gradient-to-b from-[#0f172a] to-[#020617]">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <h2 class="text-4xl font-bold mb-10 text-white">
+      Photography
+    </h2>
+
+    <div class="photo-grid">
+
+      <div class="photo-card">
+        <img src="{% static 'images/photo/p1.jpeg' %}">
+      </div>
+
+      <div class="photo-card">
+        <img src="{% static 'images/photo/p2.jpeg' %}">
+      </div>
+
+      <div class="photo-card">
+        <img src="{% static 'images/photo/p3.jpeg' %}">
+      </div>
+
+      <div class="photo-card">
+        <img src="{% static 'images/photo/p4.jpeg' %}">
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<section class="py-20 bg-gray-100">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <h2 class="text-4xl font-bold mb-10 text-gray-800">
+      Stage Decoration
+    </h2>
+
+    <div class="stage-video-wrapper">
+      <div class="stage-video-card">
+        <video controls muted>
+          <source src="{% static 'images/stage/s1.mp4' %}" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="py-16">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <h2 class="text-4xl font-bold mb-10 text-white">
+      Promotional Events
+    </h2>
+
+    <div class="promo-grid md:grid-cols-3">
+      <div class="promo-card">
+        <img src="{% static 'images/promo/pr1.jpeg' %}">
+      </div>
+
+      <div class="promo-card">
+        <img src="{% static 'images/promo/pr2.jpeg' %}">
+      </div>
+
+      <div class="promo-card">
+        <img src="{% static 'images/promo/pr3.jpeg' %}">
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- PORTFOLIO -->
+<section id="portfolio" class="py-20 px-6">
+  <div class="max-w-6xl mx-auto text-center">
+    <h2 class="text-4xl header-font font-bold text-yellow-400 mb-4">Our Portfolio</h2>
+    <p class="text-gray-300 mb-8 max-w-2xl mx-auto">
+      Here’s a glimpse into the memorable experiences we’ve crafted.
+    </p>
+
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-8">
+      <figure class="overflow-hidden rounded-2xl">
+        <!-- ✅ New Image 1 (Event 1) -->
+        <img src="https://images.unsplash.com/photo-1551836022-4c4c79ecde51?auto=format&fit=crop&w=1200&q=80"
+             alt="Wedding Event"
+             class="w-full h-72 object-cover portfolio-img rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105">
+        <figcaption class="mt-3 text-gray-300">Grand Wedding Ceremony</figcaption>
+      </figure>
+
+      <figure class="overflow-hidden rounded-2xl">
+        <!-- ✅ New Image 2 (Corporate Meeting) -->
+        <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=80"
+             alt="Corporate Meeting"
+             class="w-full h-72 object-cover portfolio-img rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105">
+        <figcaption class="mt-3 text-gray-300">Corporate Conference</figcaption>	
+      </figure>
+
+      <figure class="overflow-hidden rounded-2xl">
+        <!-- ✅ New Image 3 (Photography Event) -->
+        <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1200&q=80"
+             alt="Photography Event"
+             class="w-full h-72 object-cover portfolio-img rounded-2xl shadow-lg transition-transform duration-300 hover:scale-105">
+        <figcaption class="mt-3 text-gray-300">Outdoor Photography Session</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- Specialty Section --> <section id="speciality"
+  class="py-32 min-h-screen text-center bg-[#0f172a] fade-in scroll-mt-28">
+<div class="max-w-5xl mx-auto px-6"> <h2 class="text-4xl font-bold text-yellow-400 header-font mb-8">Why Choose SSB Events?</h2> <p class="text-gray-300 mb-12 max-w-2xl mx-auto">We combine creativity, precision, and passion to deliver experiences that leave lasting impressions.</p> <div class="grid md:grid-cols-3 gap-10"> <div class="bg-[#1b2533] p-8 rounded-xl shadow-lg"> <h3 class="text-xl font-semibold text-yellow-400 mb-3">✨ Creative Vision</h3> <p class="text-gray-400">We design unique concepts that match your theme, taste, and budget.</p> </div> <div class="bg-[#1b2533] p-8 rounded-xl shadow-lg"> <h3 class="text-xl font-semibold text-yellow-400 mb-3">🤝 Expert Team</h3> <p class="text-gray-400">Our experienced planners handle every detail to perfection.</p> </div> <div class="bg-[#1b2533] p-8 rounded-xl shadow-lg"> <h3 class="text-xl font-semibold text-yellow-400 mb-3">🏆 Trusted Excellence</h3> <p class="text-gray-400">Hundreds of happy clients across Andhra Pradesh trust our commitment to quality.</p> </div> </div> </div> </section>
+ <section id="contact-section" class="scroll-mt-28">
+  <section class="bg-white text-black py-6 shadow-lg">
+  <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-6 items-center">
+
+    <!-- Business Info -->
+    <div>
+      <h2 class="text-2xl font-bold">SSB Events Management</h2>
+      <p class="text-sm text-gray-600">Kancharapalem, Visakhapatnam</p>
+      <p class="text-sm mt-1">⭐ 4.8 | 11+ Years Experience</p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex gap-3 flex-wrap">
+      <a href="tel:+919998888777" class="bg-green-600 text-white px-4 py-2 rounded">Call</a>
+      <a href="https://wa.me/919998888777" class="bg-green-500 text-white px-4 py-2 rounded">WhatsApp</a>
+      <button onclick="openQuote()"
+  class="bg-yellow-400 px-4 py-2 rounded font-semibold hover:bg-yellow-500">
+  Enquire
+</button>
+    </div>
+
+    <!-- Trust -->
+    <div class="text-sm text-gray-600">
+      ✔ Verified Business  
+      <br>✔ 500+ Events Done
+    </div>
+
+  </div>
+</section>
+</section>
+
+
+<!-- Footer -->
+<footer class="bg-[#0a0f1a] py-10 text-center border-t border-gray-700 text-gray-400">
+    <p>&copy; 2025 <span class="text-yellow-400 font-semibold">SSB Events</span>. Designed with passion for unforgettable moments.</p>
+</footer>
+</body>
+</html>
